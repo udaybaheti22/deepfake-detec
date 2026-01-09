@@ -1,0 +1,79 @@
+[
+  {
+    "id": "SaZz3j5ktnoG5kyk14YJi",
+    "email": "123",
+    "passwordHash": "",
+    "password": "123",
+    "role": "normal",
+    "usage": {
+      "checksUsed": 2
+    },
+    "createdAt": "2025-10-14T13:28:28.412Z"
+  },
+  {
+    "id": "W8r9KoGPtLxMvMSUOIY5-",
+    "email": "test@example.com",
+    "passwordHash": "13d249f2cb4127b40cfa757866850278793f814ded3c587fe5889e889a7a9f6c",
+    "password": "",
+    "role": "normal",
+    "usage": {
+      "checksUsed": 0
+    },
+    "createdAt": "2025-10-14T18:34:08.346Z"
+  },
+  {
+    "id": "mh21Th5DSB3KCxLgtgeHe",
+    "email": "newuser@example.com",
+    "passwordHash": "253c2e786c2414dcaec8dbf11df515b5075371454b93a5687d24d96ddbf3b939",
+    "password": "",
+    "role": "normal",
+    "usage": {
+      "checksUsed": 0
+    },
+    "createdAt": "2025-10-14T18:34:56.843Z"
+  },
+  {
+    "id": "1l0o6PrL1hVuKDx1OjbA_",
+    "email": "testuser2@example.com",
+    "passwordHash": "9f735e0df9a1ddc702bf0a1a7b83033f9f7153a00c29de82cedadc9957289b05",
+    "password": "",
+    "role": "normal",
+    "usage": {
+      "checksUsed": 0
+    },
+    "createdAt": "2025-10-14T18:38:01.410Z"
+  },
+  {
+    "id": "e_dwhhSyAp-K_K2DycUuo",
+    "email": "browsertest@example.com",
+    "passwordHash": "13d249f2cb4127b40cfa757866850278793f814ded3c587fe5889e889a7a9f6c",
+    "password": "",
+    "role": "normal",
+    "usage": {
+      "checksUsed": 0
+    },
+    "createdAt": "2025-10-14T18:41:24.550Z"
+  },
+  {
+    "id": "9hCWT4hOQGirvWYxYiW7J",
+    "email": "abc",
+    "passwordHash": "a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3",
+    "password": "",
+    "role": "premium",
+    "usage": {
+      "checksUsed": 0
+    },
+    "createdAt": "2025-10-14T18:43:45.044Z"
+  },
+  {
+    "id": "HXwPgPSxpKj-oirMpO2nR",
+    "email": "abcd",
+    "passwordHash": "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
+    "password": "",
+    "role": "premium",
+    "usage": {
+      "checksUsed": 0
+    },
+    "createdAt": "2025-10-14T19:06:38.556Z"
+  }
+]

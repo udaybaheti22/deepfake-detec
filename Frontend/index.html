@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deepfake Detector</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-dark: #111827;
+            --bg-card: #1f2937;
+            --text-light: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border: #374151;
+            --error: #ef4444;
+            --success: #10b981;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            margin: 0;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Noto Sans', 'Helvetica Neue', Arial;
+            line-height: 1.5;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(79, 70, 229, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(79, 70, 229, 0.15) 0%, transparent 50%);
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-light);
+            letter-spacing: -0.025em;
+        }
+        
+        .auth-container {
+            max-width: 450px;
+            margin: 40px auto;
+            padding: 32px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h2 {
+            font-size: 24px;
+            margin-bottom: 24px;
+            text-align: center;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.3);
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+        
+        button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+        
+        .toggle-auth {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        
+        .toggle-auth a {
+            color: var(--primary);
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .toggle-auth a:hover {
+            text-decoration: underline;
+        }
+        
+        .error {
+            color: var(--error);
+            font-size: 14px;
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: rgba(239, 68, 68, 0.1);
+            border-radius: 6px;
+            display: none;
+        }
+        
+        .dashboard {
+            display: none;
+        }
+        
+        .user-info {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        
+        .user-info button {
+            width: auto;
+            margin: 0;
+            padding: 8px 16px;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .user-info button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .user-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 8px;
+            background: rgba(79, 70, 229, 0.2);
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--primary);
+        }
+        
+        /* Responsive design */
+        @media (max-width: 640px) {
+            .container {
+                padding: 16px;
+            }
+            
+            .auth-container {
+                padding: 24px;
+                margin: 20px auto;
+            }
+            
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+            
+            .user-info {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">DF</div>
+                <h1>Deepfake Detector</h1>
+            </div>
+            <div id="user-info" class="user-info" style="display: none;">
+                <div>
+                    <span id="user-email"></span> 
+                    <span id="user-role" class="user-badge"></span>
+                </div>
+                <button id="logout-btn">Logout</button>
+            </div>
+        </header>
+
+        <div id="auth-container" class="auth-container">
+            <div id="login-form">
+                <h2>Welcome Back</h2>
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Enter your password">
+                </div>
+                <div id="login-error" class="error"></div>
+                <button id="login-btn">Sign In</button>
+                <div class="toggle-auth">
+                    Don't have an account? <a id="show-register">Create account</a>
+                </div>
+            </div>
+
+            <div id="register-form" style="display: none;">
+                <h2>Create Account</h2>
+                <div class="form-group">
+                    <label for="register-email">Email</label>
+                    <input type="email" id="register-email" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Password</label>
+                    <input type="password" id="register-password" placeholder="Create a password">
+                </div>
+                <div class="form-group">
+                    <label for="register-role">Account Type</label>
+                    <select id="register-role">
+                        <option value="normal">Normal</option>
+                        <option value="premium">Premium</option>
+                    </select>
+                </div>
+                <div id="register-error" class="error"></div>
+                <button id="register-btn">Sign Up</button>
+                <div class="toggle-auth">
+                    Already have an account? <a id="show-login">Sign in</a>
+                </div>
+            </div>
+        </div>
+
+        <div id="dashboard" class="dashboard">
+            <h2>Deepfake Detection Dashboard</h2>
+            <div class="dashboard-welcome">
+                <p>Welcome to your personal deepfake detection portal. Upload a video to check if it contains deepfake content.</p>
+            </div>
+            
+            <div id="upload-section" class="upload-card">
+                <div class="upload-header">
+                    <h3>Analyze Video</h3>
+                    <span class="upload-subtitle">Supported formats: MP4, MOV, AVI</span>
+                </div>
+                
+                <div class="upload-area">
+                    <div class="file-input-container">
+                        <input type="file" id="video-upload" accept="video/*">
+                        <label for="video-upload" class="file-input-label">
+                            <div class="upload-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                            </div>
+                            <span>Choose a video or drag & drop</span>
+                        </label>
+                    </div>
+                    <button id="check-video-btn" class="analyze-btn">Analyze Video</button>
+                </div>
+                
+                <div id="result" class="result-container"></div>
+            </div>
+        </div>
+        
+        <style>
+            .dashboard {
+                max-width: 800px;
+                margin: 0 auto;
+            }
+            
+            .dashboard h2 {
+                text-align: left;
+                margin-bottom: 16px;
+            }
+            
+            .dashboard-welcome {
+                margin-bottom: 32px;
+                color: var(--text-muted);
+                font-size: 16px;
+            }
+            
+            .upload-card {
+                background: var(--bg-card);
+                border-radius: 12px;
+                padding: 32px;
+                margin-bottom: 32px;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            }
+            
+            .upload-header {
+                margin-bottom: 24px;
+            }
+            
+            .upload-header h3 {
+                font-size: 20px;
+                margin-bottom: 8px;
+                font-weight: 600;
+            }
+            
+            .upload-subtitle {
+                color: var(--text-muted);
+                font-size: 14px;
+            }
+            
+            .upload-area {
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .file-input-container {
+                position: relative;
+            }
+            
+            .file-input-container input[type="file"] {
+                position: absolute;
+                width: 100%;
+                height: 100%;
+                opacity: 0;
+                cursor: pointer;
+                z-index: 2;
+            }
+            
+            .file-input-label {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 40px;
+                border: 2px dashed var(--border);
+                border-radius: 8px;
+                background: rgba(0, 0, 0, 0.2);
+                cursor: pointer;
+                transition: all 0.2s;
+            }
+            
+            .file-input-label:hover {
+                border-color: var(--primary);
+                background: rgba(79, 70, 229, 0.05);
+            }
+            
+            .upload-icon {
+                margin-bottom: 16px;
+                color: var(--primary);
+            }
+            
+            .analyze-btn {
+                background: var(--primary);
+                color: white;
+                padding: 12px 24px;
+                border-radius: 8px;
+                font-weight: 500;
+                transition: all 0.2s;
+            }
+            
+            .analyze-btn:hover {
+                background: var(--primary-hover);
+                transform: translateY(-1px);
+            }
+            
+            .result-container {
+                margin-top: 24px;
+                padding: 16px;
+                border-radius: 8px;
+                background: rgba(0, 0, 0, 0.2);
+                min-height: 60px;
+                display: none;
+            }
+            
+            /* Result states */
+            .result-positive {
+                background: rgba(239, 68, 68, 0.1);
+                border: 1px solid rgba(239, 68, 68, 0.3);
+                color: var(--error);
+                display: block;
+            }
+            
+            .result-negative {
+                background: rgba(16, 185, 129, 0.1);
+                border: 1px solid rgba(16, 185, 129, 0.3);
+                color: var(--success);
+                display: block;
+            }
+            
+            /* Responsive adjustments */
+            @media (max-width: 640px) {
+                .upload-card {
+                    padding: 24px;
+                }
+                
+                .file-input-label {
+                    padding: 24px;
+                }
+            }
+        </style>
+    </div>
+
+    <script>
+        // DOM Elements
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const showRegisterBtn = document.getElementById('show-register');
+        const showLoginBtn = document.getElementById('show-login');
+        const loginBtn = document.getElementById('login-btn');
+        const registerBtn = document.getElementById('register-btn');
+        const loginEmail = document.getElementById('login-email');
+        const loginPassword = document.getElementById('login-password');
+        const registerEmail = document.getElementById('register-email');
+        const registerPassword = document.getElementById('register-password');
+        const registerRole = document.getElementById('register-role');
+        const loginError = document.getElementById('login-error');
+        const registerError = document.getElementById('register-error');
+        const authContainer = document.getElementById('auth-container');
+        const dashboard = document.getElementById('dashboard');
+        const userInfo = document.getElementById('user-info');
+        const userEmail = document.getElementById('user-email');
+        const userRole = document.getElementById('user-role');
+        const logoutBtn = document.getElementById('logout-btn');
+        const checkVideoBtn = document.getElementById('check-video-btn');
+        const videoUpload = document.getElementById('video-upload');
+        const resultDiv = document.getElementById('result');
+
+        // Toggle between login and register forms
+        showRegisterBtn.addEventListener('click', () => {
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'block';
+        });
+
+        showLoginBtn.addEventListener('click', () => {
+            registerForm.style.display = 'none';
+            loginForm.style.display = 'block';
+        });
+
+        // Check if user is already logged in
+        const session = JSON.parse(localStorage.getItem('session') || 'null');
+        if (session) {
+            showDashboard(session);
+        }
+
+        // Register functionality
+        registerBtn.addEventListener('click', async () => {
+            const email = registerEmail.value;
+            const password = registerPassword.value;
+            const role = registerRole.value;
+
+            if (!email || !password) {
+                registerError.textContent = 'Email and password are required';
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:4000/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password, role })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Registration failed');
+                }
+
+                // Show login form after successful registration
+                registerForm.style.display = 'none';
+                loginForm.style.display = 'block';
+                loginError.textContent = 'Registration successful. Please login.';
+                loginError.style.color = '#10b981'; // Success color
+            } catch (error) {
+                registerError.textContent = error.message;
+            }
+        });
+
+        // Login functionality
+        loginBtn.addEventListener('click', async () => {
+            const email = loginEmail.value;
+            const password = loginPassword.value;
+
+            if (!email || !password) {
+                loginError.textContent = 'Email and password are required';
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:4000/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Login failed');
+                }
+
+                // Save session to localStorage
+                localStorage.setItem('session', JSON.stringify(data));
+                
+                // Show dashboard
+                showDashboard(data);
+            } catch (error) {
+                loginError.style.display = 'block';
+                loginError.textContent = error.message;
+            }
+        });
+
+        // Logout functionality
+        logoutBtn.addEventListener('click', async () => {
+            const session = JSON.parse(localStorage.getItem('session') || 'null');
+            if (session) {
+                try {
+                    await fetch('http://localhost:4000/auth/logout', {
+                        method: 'POST',
+                        headers: {
+                            'x-session-token': session.token
+                        }
+                    });
+                } catch (error) {
+                    console.error('Logout error:', error);
+                }
+            }
+            localStorage.removeItem('session');
+            authContainer.style.display = 'block';
+            dashboard.style.display = 'none';
+            userInfo.style.display = 'none';
+            
+            // Clear form fields
+            loginEmail.value = '';
+            loginPassword.value = '';
+            loginError.style.display = 'none';
+        });
+
+        // File upload UI enhancement
+        videoUpload.addEventListener('change', function() {
+            const fileName = this.files[0]?.name;
+            const fileLabel = document.querySelector('.file-input-label span');
+            
+            if (fileName) {
+                fileLabel.textContent = fileName;
+                document.querySelector('.file-input-label').classList.add('file-selected');
+            } else {
+                fileLabel.textContent = 'Choose a video or drag & drop';
+                document.querySelector('.file-input-label').classList.remove('file-selected');
+            }
+        });
+
+        // Check video functionality
+        checkVideoBtn.addEventListener('click', async () => {
+            const file = videoUpload.files[0];
+            if (!file) {
+                resultDiv.className = 'result-container';
+                resultDiv.style.display = 'block';
+                resultDiv.textContent = 'Please select a video file';
+                return;
+            }
+
+            const session = JSON.parse(localStorage.getItem('session') || 'null');
+            if (!session) {
+                resultDiv.className = 'result-container';
+                resultDiv.style.display = 'block';
+                resultDiv.textContent = 'You must be logged in';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('video', file);
+
+            try {
+                resultDiv.className = 'result-container';
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `
+                    <div class="loading">
+                        <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <style>
+                                .spinner {
+                                    animation: rotate 2s linear infinite;
+                                    transform-origin: center;
+                                }
+                                .path {
+                                    stroke: var(--primary);
+                                    stroke-dasharray: 60;
+                                    stroke-dashoffset: 0;
+                                    animation: dash 1.5s ease-in-out infinite;
+                                }
+                                @keyframes rotate {
+                                    100% { transform: rotate(360deg); }
+                                }
+                                @keyframes dash {
+                                    0% { stroke-dasharray: 1, 150; stroke-dashoffset: 0; }
+                                    50% { stroke-dasharray: 90, 150; stroke-dashoffset: -35; }
+                                    100% { stroke-dasharray: 90, 150; stroke-dashoffset: -124; }
+                                }
+                            </style>
+                            <circle class="spinner path" cx="12" cy="12" r="10" fill="none" stroke-width="3" stroke-linecap="round" />
+                        </svg>
+                        <span>Analyzing video...</span>
+                    </div>
+                `;
+                
+                const response = await fetch('http://localhost:4000/detect/simple', {
+                    method: 'POST',
+                    headers: {
+                        'x-session-token': session.token
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Detection failed');
+                }
+
+                const isDeepfake = data.isDeepfake;
+                resultDiv.className = isDeepfake ? 
+                    'result-container result-positive' : 
+                    'result-container result-negative';
+                
+                resultDiv.innerHTML = `
+                    <div class="result-icon">
+                        ${isDeepfake ? 
+                            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>' : 
+                            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
+                        }
+                    </div>
+                    <div class="result-text">
+                        <h4>${isDeepfake ? 'Deepfake Detected' : 'No Deepfake Detected'}</h4>
+                        <p>${isDeepfake ? 
+                            'This video appears to contain manipulated content.' : 
+                            'This video appears to be authentic.'}</p>
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.className = 'result-container result-positive';
+                resultDiv.innerHTML = `
+                    <div class="result-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    </div>
+                    <div class="result-text">
+                        <h4>Error</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        });
+
+        // Helper function to show dashboard
+        function showDashboard(session) {
+            authContainer.style.display = 'none';
+            dashboard.style.display = 'block';
+            userInfo.style.display = 'flex';
+            userEmail.textContent = session.email;
+            userRole.textContent = session.role.toUpperCase();
+        }
+    </script>
+    
+    <style>
+        /* Additional styles for results */
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-muted);
+        }
+        
+        .result-icon {
+            margin-right: 16px;
+        }
+        
+        .result-container {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .result-text h4 {
+            margin: 0 0 4px 0;
+            font-weight: 600;
+        }
+        
+        .result-text p {
+            margin: 0;
+            opacity: 0.8;
+        }
+        
+        .file-selected {
+            border-color: var(--primary);
+            background: rgba(79, 70, 229, 0.05);
+        }
+    </style>
+</body>
+</html>
+
+
